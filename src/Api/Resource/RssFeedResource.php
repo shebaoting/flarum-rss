@@ -5,13 +5,9 @@ namespace Shebaoting\Rss\Api\Resource;
 use FeedIo\Adapter\Http\Client as FeedIoHttpClient;
 use FeedIo\FeedIo;
 use Flarum\Api\Context as FlarumContext;
-use Flarum\Api\Endpoint;
-use Flarum\Api\Resource\AbstractDatabaseResource;
-use Flarum\Api\Schema;
 use Flarum\Discussion\Discussion;
 use Flarum\Foundation\ValidationException;
 use GuzzleHttp\Client as GuzzleClient;
-use Http\Adapter\Guzzle7\Client as GuzzleAdapter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Psr\Log\NullLogger;
@@ -172,7 +168,7 @@ class RssFeedResource extends AbstractDatabaseResource
         ]);
 
         return new FeedIo(
-            new FeedIoHttpClient(new GuzzleAdapter($guzzle)),
+            new FeedIoHttpClient($guzzle),
             new NullLogger()
         );
     }
