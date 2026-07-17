@@ -68,7 +68,7 @@ class FetchRssFeeds extends Command
                 if ($rssFeedId) {
                     // 插入或更新到数据库
                     RssItem::updateOrCreate(
-                        ['link' => $item->getLink()],
+                        ['title' => $item->getTitle()],
                         [
                             'rss_feed_id' => $rssFeedId,
                             'title' => $item->getTitle(),
