@@ -1,4 +1,5 @@
 import app from 'flarum/forum/app';
+import DOMPurify from 'dompurify';
 import Page from 'flarum/common/components/Page';
 import Button from 'flarum/common/components/Button';
 import Avatar from 'flarum/common/components/Avatar';
@@ -215,6 +216,20 @@ export default class RssItemPage extends Page {
   }
 
   articleBody(attrs) {
+    if (attrs.contentHtml) {
+      const clean = DOMPurify.sanitize(attrs.contentHtml, {
+        ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'a', 'ul', 'ol', 'li', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'code', 'pre', 'img', 'table', 'thead', 'tbody', 'tr', 'th', 'td', 'span', 'div'],
+        ALLOWED_ATTR: ['href', 'src', 'alt', 'title', 'class'],
+      });
+      return (
+        <div
+          className="RssItemPost-content"
+          oncreate={(vnode) => { vnode.dom.innerHTML = clean; }}
+          onupdate={(vnode) => { vnode.dom.innerHTML = clean; }}
+        />
+      );
+    }
+
     return attrs.link ? (
       <p className="RssItemPost-source">
         <a href={attrs.link} target="_blank" rel="noopener noreferrer">
