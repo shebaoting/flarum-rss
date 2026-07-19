@@ -79,7 +79,7 @@ class RssItemResource extends AbstractDatabaseResource
                 ->visible(fn (RssItem $item, FlarumContext $context) => $context->showing(self::class))
                 ->get(fn (RssItem $item) => $this->sanitizeHtml($item->content ?? '')),
             Schema\Str::make('published_at')
-                ->get(fn (RssItem $item) => $item->published_at?->format('Y-m-d H:i:s')),
+                ->get(fn (RssItem $item) => $item->published_at?->toIso8601String()),
             Schema\Integer::make('discussion_id'),
             Schema\Integer::make('comment_count')
                 ->get(fn (RssItem $item) => $this->commentCount($item)),

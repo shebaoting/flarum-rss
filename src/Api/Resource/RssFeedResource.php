@@ -136,7 +136,7 @@ class RssFeedResource extends AbstractDatabaseResource
                 $items[] = [
                     'title' => (string) $item->getTitle(),
                     'link' => (string) $item->getLink(),
-                    'published_at' => $publishedAt instanceof \DateTimeInterface ? $publishedAt->format('Y-m-d H:i:s') : null,
+                    'published_at' => $publishedAt instanceof \DateTimeInterface ? $publishedAt->toIso8601String() : null,
                     'excerpt' => $this->plainText((string) $content, 180),
                 ];
 
