@@ -23,10 +23,10 @@ return [
     (new Extend\Frontend('forum'))
         ->js(__DIR__ . '/js/dist/forum.js')
         ->css(__DIR__ . '/less/forum.less')
-        ->route('/rss', 'rss.feed', function (Document $document, $request) {
+        ->route('/aggregator', 'rss.feed', function (Document $document, $request) {
             $document->title = 'RSS Aggregator';
         })
-        ->route('/rss/item/{id}', 'rss.item', function (Document $document, $request) {
+        ->route('/aggregator/item/{id}', 'rss.item', function (Document $document, $request) {
             $document->title = 'RSS Article';
         }),
 

@@ -4,7 +4,6 @@ namespace Shebaoting\Rss\Console;
 
 use FeedIo\FeedIo;
 use FeedIo\Adapter\Http\Client as FeedIoHttpClient;
-use Http\Adapter\Guzzle7\Client as GuzzleAdapter;
 use GuzzleHttp\Client as GuzzleClient;
 use Psr\Log\NullLogger;
 use Illuminate\Console\Command;
@@ -21,12 +20,10 @@ class FetchRssFeeds extends Command
     {
         $url = $this->argument('url'); // 获取传入的网址参数
 
-        // 创建 Guzzle 客户端
+        // 创建 Guzzle 客户端（实现了 PSR-18）
         $guzzle = new GuzzleClient();
-        // 使用 php-http 的 Guzzle 适配器
-        $guzzleAdapter = new GuzzleAdapter($guzzle);
-        // 使用 FeedIo 提供的 HTTP 客户端适配器
-        $client = new FeedIoHttpClient($guzzleAdapter);
+        // 使用 FeedIo 的 HTTP 适配器
+        $client = new FeedIoHttpClient($guzzle);
         // 使用 NullLogger 或自定义日志记录器
         $logger = new NullLogger();
         // 创建 FeedIo 实例
@@ -60,7 +57,7 @@ class FetchRssFeeds extends Command
             // 遍历解析的项目
             foreach ($result->getFeed() as $item) {
                 // 获取 `<content:encoded>` 标签内容
-                $content = $item->getValue('content:encoded') ?: $item->getContent(); // 优先获取 content:encoded，如果没有则尝试 getContent()
+                $content = $item->getValue('content:encoded') ?: ($item->getValue('description') ?: $item->getContent());
 
                 // 打印标题调试信息
                 $this->info("Processing title: {$item->getTitle()}");
@@ -68,7 +65,7 @@ class FetchRssFeeds extends Command
                 if ($rssFeedId) {
                     // 插入或更新到数据库
                     RssItem::updateOrCreate(
-                        ['link' => $item->getLink()],
+                        ['title' => $item->getTitle()],
                         [
                             'rss_feed_id' => $rssFeedId,
                             'title' => $item->getTitle(),

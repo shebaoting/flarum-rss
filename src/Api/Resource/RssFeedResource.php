@@ -11,7 +11,6 @@ use Flarum\Api\Schema;
 use Flarum\Discussion\Discussion;
 use Flarum\Foundation\ValidationException;
 use GuzzleHttp\Client as GuzzleClient;
-use Http\Adapter\Guzzle7\Client as GuzzleAdapter;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Str;
 use Psr\Log\NullLogger;
@@ -137,7 +136,7 @@ class RssFeedResource extends AbstractDatabaseResource
                 $items[] = [
                     'title' => (string) $item->getTitle(),
                     'link' => (string) $item->getLink(),
-                    'published_at' => $publishedAt instanceof \DateTimeInterface ? $publishedAt->format('Y-m-d H:i:s') : null,
+                    'published_at' => $publishedAt instanceof \DateTimeInterface ? $publishedAt->toIso8601String() : null,
                     'excerpt' => $this->plainText((string) $content, 180),
                 ];
 
@@ -172,7 +171,7 @@ class RssFeedResource extends AbstractDatabaseResource
         ]);
 
         return new FeedIo(
-            new FeedIoHttpClient(new GuzzleAdapter($guzzle)),
+            new FeedIoHttpClient($guzzle),
             new NullLogger()
         );
     }

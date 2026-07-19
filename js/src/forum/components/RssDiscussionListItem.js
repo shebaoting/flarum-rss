@@ -63,7 +63,7 @@ export default class RssDiscussionListItem extends Component {
             </span>
           </div>
 
-          <a href={attrs.link} target="_blank" rel="noopener noreferrer" className="DiscussionListItem-main RssDiscussionListItem-main">
+          <a href={app.route('rss.item', { id: item.id })} className="DiscussionListItem-main RssDiscussionListItem-main">
             <h2 className="DiscussionListItem-title">{title}</h2>
             <ul className="DiscussionListItem-info">
               <li className="item-tags">

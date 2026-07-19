@@ -75,8 +75,11 @@ class RssItemResource extends AbstractDatabaseResource
             Schema\Str::make('contentPlain')
                 ->visible(fn (RssItem $item, FlarumContext $context) => $context->showing(self::class))
                 ->get(fn (RssItem $item) => $this->plainText($item->content ?? '', 2000)),
+            Schema\Str::make('contentHtml')
+                ->visible(fn (RssItem $item, FlarumContext $context) => $context->showing(self::class))
+                ->get(fn (RssItem $item) => $this->sanitizeHtml($item->content ?? '')),
             Schema\Str::make('published_at')
-                ->get(fn (RssItem $item) => $item->published_at?->format('Y-m-d H:i:s')),
+                ->get(fn (RssItem $item) => $item->published_at?->toIso8601String()),
             Schema\Integer::make('discussion_id'),
             Schema\Integer::make('comment_count')
                 ->get(fn (RssItem $item) => $this->commentCount($item)),
@@ -285,6 +288,22 @@ class RssItemResource extends AbstractDatabaseResource
         $text = preg_replace('/\s+/u', ' ', $text);
 
         return Str::limit($text, $limit);
+    }
+
+    private function sanitizeHtml(string $html): string
+    {
+        $html = preg_replace('/<script\b[^>]*>.*?<\/script>/is', '', $html);
+        $html = preg_replace('/<iframe\b[^>]*>.*?<\/iframe>/is', '', $html);
+        $html = preg_replace('/<object\b[^>]*>.*?<\/object>/is', '', $html);
+        $html = preg_replace('/<embed\b[^>]*\/?>/is', '', $html);
+        $html = preg_replace('/<form\b[^>]*>.*?<\/form>/is', '', $html);
+        $html = preg_replace('/on\w+\s*=\s*["\'][^"\']*["\']/i', '', $html);
+        $html = preg_replace('/on\w+\s*=\s*\S+/i', '', $html);
+        $html = preg_replace('/javascript\s*:/i', '', $html);
+        $html = preg_replace('/vbscript\s*:/i', '', $html);
+        $html = preg_replace('/data\s*:[^image]/i', '', $html);
+
+        return $html;
     }
 
     private function commentCount(RssItem $item): int
